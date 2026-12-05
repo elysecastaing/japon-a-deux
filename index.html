@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Japon à deux</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FBF4C4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Japon à deux">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+
+<nav id="tabs" aria-label="Navigation principale">
+  <a href="#aujourdhui" data-tab="aujourdhui">Aujourd'hui</a>
+  <a href="#voyage" data-tab="voyage">Voyage</a>
+  <a href="#carte" data-tab="carte">Carte</a>
+  <a href="#adresses" data-tab="adresses">Adresses</a>
+</nav>
+
+<div id="sheet" hidden>
+  <div class="sheet-backdrop" data-act="close-sheet"></div>
+  <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="Détail">
+    <button class="sheet-close" data-act="close-sheet" aria-label="Fermer">Fermer</button>
+    <div id="sheet-body"></div>
+  </section>
+</div>
+
+<div id="bigtext" hidden data-act="close-big"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="seed.js"></script>
+<script src="seed-2026-12-06.js"></script>
+<script src="contract.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
