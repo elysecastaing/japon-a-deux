@@ -201,7 +201,7 @@
       const dayRow = (d) => {
         seen.add(d.id);
         const st = C.dayStatus(d), tr = S.data.transports.some((x) => x.date === d.date);
-        const names = C.orderedStops(d).map((s) => s.name).join(', ');
+        const main = C.orderedStops(d).filter((s) => s.category !== 'transport' && !s.meal && s.priority !== 'optional'); const names = main.slice(0, 5).map((s) => s.name).join(', ') + (main.length > 5 ? '…' : '');
         return `<a class="dayrow ${d.date === today ? 'is-today' : ''} ${st === 'done' ? 'is-past' : ''}" href="#j-${h(d.id)}">
           <span class="dr-date"><span>${h(C.fmtDate(d.date, { weekday: 'short' }).replace('.', ''))}</span><b>${h(C.fmtDate(d.date, { day: 'numeric' }))}</b></span>
           <span class="dr-body"><span class="dr-title">${h(d.title || d.city)}</span>

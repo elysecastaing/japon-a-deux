@@ -1,6 +1,6 @@
 /* Hors connexion : l'appli est servie depuis le cache, puis rafraîchie en arrière-plan.
    Les tuiles de carte déjà affichées sont gardées pour être revues sans réseau. */
-const SHELL = 'japon-shell-v6';
+const SHELL = 'japon-shell-v7';
 const TILES = 'japon-tiles-v1';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'core.js', 'seed.js', 'seed-2026-12-06.js', 'seed-reorg-tokyo.js', 'contract.js', 'manifest.webmanifest',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'fonts/anton.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
