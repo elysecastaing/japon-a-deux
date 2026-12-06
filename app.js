@@ -110,7 +110,7 @@
         <span class="eyebrow">Prochaine étape</span>
         <h2>${h(next.name)}</h2>
         ${next.nameJa ? `<p class="ja">${h(next.nameJa)}</p>` : ''}
-        <div class="btn-row">${ext(C.mapsDir(next, day.city, 'transit'), 'Itinéraire en transports', 'on-red solid')}${ext(C.mapsDir(next, day.city, 'walking'), 'À pied', 'on-red')}</div>
+        <div class="btn-row">${ext(C.mapsDir(next, day.city, next.travelMode || 'transit'), 'Y aller', 'on-red solid')}</div>
         <button class="linkish on-red" data-act="stop-state" data-id="${h(next.id)}" data-v="done">C'est fait, étape suivante</button>
       </section>`;
     } else if (isToday && stops.length) {
@@ -321,7 +321,7 @@
     $('#mapcard').innerHTML = `<article class="card">
       <p class="eyebrow">${p.n ? 'Étape ' + p.n + ' · ' : ''}${h(p.sub || '')}</p><h3>${h(p.name)}</h3>
       ${p.approx ? '<p class="small">Position approximative sur la carte. L\'itinéraire Google Maps part du nom du lieu.</p>' : ''}
-      <div class="btn-row">${ext(C.mapsDir(p.place, p.city, 'transit'), 'Transports', 'solid')}${ext(C.mapsDir(p.place, p.city, 'walking'), 'À pied')}
+      <div class="btn-row">${ext(C.mapsDir(p.place, p.city, p.place.travelMode || 'transit'), 'Y aller', 'solid')}
       ${p.stopId ? `<button class="btn" data-act="open-stop" data-id="${h(p.stopId)}">Fiche</button>` : ''}${p.restoId ? `<button class="btn" data-act="open-resto" data-id="${h(p.restoId)}">Fiche</button>` : ''}</div></article>`;
   }
 
@@ -395,8 +395,7 @@
       ${why ? `<p class="lead"><span class="lead-k">Pourquoi y aller</span>${h(why)}</p>` : ''}
       ${slot ? (slot.length ? `<h3>Les adresses proposées</h3>${day.mealNotes && day.mealNotes[s.meal] ? `<p class="small">${h(day.mealNotes[s.meal])}</p>` : ''}${slot.map(restoCard).join('')}` : '<p class="empty">Aucune adresse proposée pour ce repas.</p>') : ''}
       ${linked ? `<h3>L'adresse</h3>${restoCard(linked)}` : ''}
-      ${place ? `<div class="btn-row">${ext(C.mapsDir(s, day.city, 'transit'), 'Itinéraire en transports', 'solid')}${ext(C.mapsDir(s, day.city, 'walking'), 'À pied')}</div>
-      <div class="btn-row">${ext(C.mapsSearch(s, day.city), 'Voir le lieu')}${prev && (!prev.meal || prev.mapsUrl) ? ext(C.mapsDir(s, day.city, s.travelMode || 'transit', prev), 'Depuis ' + prev.name) : ''}</div>` : ''}
+      ${place ? `<div class="btn-row">${ext(C.mapsDir(s, day.city, s.travelMode || 'transit'), 'Y aller', 'solid')}</div>` : ''}
       ${rubs}
       ${!rubs && !why && !s.description && !slot ? '<p class="empty">La fiche de ce lieu n\'est pas encore rédigée.</p>' : ''}
       ${s.address ? `<p class="small">${h(s.address)}</p>` : ''}${srcList(s.sources)}
@@ -434,8 +433,8 @@
       <ul class="facts">${row('Cuisine', r.cuisine)}${row('Budget', r.budgetJPY ? r.budgetJPY + ' ¥ par personne' : '')}${row('Adresse', r.address)}</ul>
       ${rubs}
       ${hasRates ? `<h3>Ce qu'en disent les guides</h3><ul class="plain">${rate('Tabelog', rt.tabelog, ' / 5')}${rate('Google', rt.google, ' / 5')}${(rt.others || []).map((o) => `<li><b>${h(o.source)}</b> ${h(o.text || '')}</li>`).join('')}</ul>${rt.tabelog && rt.tabelog.score ? '<p class="small">Sur Tabelog, les notes sont sévères : 3,5 désigne déjà une très bonne table.</p>' : ''}${rt.note ? `<p class="small">${h(rt.note)}</p>` : ''}` : ''}
-      <div class="btn-row">${ext(C.mapsDir(r, r.city, 'transit'), 'Itinéraire en transports', 'solid')}${ext(C.mapsDir(r, r.city, 'walking'), 'À pied')}</div>
-      <div class="btn-row">${ext(C.mapsSearch(r, r.city), 'Voir le lieu')}${web(r.tabelogUrl, 'Tabelog')}${web(r.website, 'Site officiel')}</div>
+      <div class="btn-row">${ext(C.mapsDir(r, r.city, 'transit'), 'Y aller', 'solid')}</div>
+      ${web(r.tabelogUrl, 'x') || web(r.website, 'x') ? `<div class="btn-row">${web(r.tabelogUrl, 'Tabelog')}${web(r.website, 'Site officiel')}</div>` : ''}
       ${srcList(r.sources)}
       <p class="small">${h(r.verificationStatus ? LAB.verif[r.verificationStatus] : (r.verifiedAt ? 'Informations vérifiées' : 'Vérification non renseignée : pensez à contrôler horaires et fermeture'))}${r.verifiedAt ? ' le ' + h(/^\d{4}-\d{2}-\d{2}$/.test(r.verifiedAt) ? C.fmtDate(r.verifiedAt, { day: 'numeric', month: 'long' }) : r.verifiedAt) : ''}.</p>`;
   }
