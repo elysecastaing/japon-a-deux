@@ -13,11 +13,11 @@
     restoStatus: { to_discuss: 'À discuter', validated: 'Validé', booked: 'Réservé', tested: 'Testé', rejected: 'Écarté' },
     level: { detour: 'Mérite un détour', on_route: 'Excellente adresse sur le parcours', practical: 'Option pratique à proximité' },
     meal: { breakfast: 'Petit-déjeuner', lunch: 'Déjeuner', snack: 'Pause', dinner: 'Dîner', drinks: 'Un verre' },
-    kind: { restaurant: 'Restaurant', cafe: 'Café', bar: 'Bar', bakery: 'Boulangerie, pâtisserie', market: 'Marché' },
+    kind: { restaurant: 'Restaurant', cafe: 'Café', bar: 'Bar', bakery: 'Boulangerie, pâtisserie', market: 'Marché', ice_cream: 'Glacier' },
     exp: { food: 'À goûter', drink: 'À boire', craft: 'Artisanat', view: 'Point de vue', tradition: 'Tradition', architecture: 'Architecture', culture: 'Culture', curiosity: 'Curiosité', local_life: 'Vie locale', art: 'Art', nature: 'Nature' },
     verif: { verified: 'Informations vérifiées', partially_verified: 'Informations partiellement vérifiées', unverified: 'Informations non vérifiées, à contrôler sur place' }
   };
-  const ui = { voyageTab: 'programme', reorder: false, mapDay: null, mapShow: { visites: true, tables: true, hotel: true }, adrCity: 'all', adrRejected: false, plan: null, sheet: null };
+  const ui = { voyageTab: 'programme', reorder: false, mapDay: null, mapShow: { visites: true, tables: true, hotel: true }, adrCity: 'all', adrIce: false, adrRejected: false, plan: null, sheet: null };
   let map = null;
 
   const dur = (m) => !m ? '' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
@@ -101,8 +101,7 @@
       <p class="poster-date">${h(cap(C.fmtDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</p>
       <h1>${h(day.city || '')}</h1>
       <p class="poster-title">${h(day.title || '')}</p>
-      ${day.subtitle ? `<p class="poster-sum">${h(day.subtitle)}</p>` : ''}
-      <div class="chips">${(day.areas || []).map((a) => `<span class="chip">${h(a)}</span>`).join('')}${pill(LAB.dayStatus[status], 'd-' + status)}</div>
+      <div class="chips">${pill(LAB.dayStatus[status], 'd-' + status)}</div>
     </header>`;
 
     if (isToday && next) {
@@ -264,7 +263,7 @@
       const p = { type: 'visit', n: i + 1, name: s.name, sub: [s.nameJa, s.category && LAB.category[s.category]].filter(Boolean).join(' · '), place: s, city: day.city, approx: s.approx, stopId: s.id, line: true, state: S.state.stops[s.id] };
       (typeof s.lat === 'number' ? pts : missing).push(Object.assign(p, { lat: s.lat, lng: s.lng }));
     });
-    if (ui.mapShow.tables) C.restaurantsFor(day).concat(S.data.restaurants.filter((r) => !r.dayId && r.city === day.city)).forEach((r) => {
+    if (ui.mapShow.tables) C.restaurantsFor(day).concat(S.data.restaurants.filter((r) => !r.dayId && r.city === day.city && r.kind !== 'ice_cream')).forEach((r) => {
       const st = C.restoStatus(r); if (st === 'rejected') return;
       const p = { type: st === 'to_discuss' ? 'table-maybe' : 'table', n: '', name: r.name, sub: [r.cuisine, LAB.restoStatus[st]].filter(Boolean).join(' · '), place: r, city: r.city || day.city, approx: r.approx, restoId: r.id };
       (typeof r.lat === 'number' ? pts : missing).push(Object.assign(p, { lat: r.lat, lng: r.lng }));
@@ -330,10 +329,10 @@
     const all = S.data.restaurants;
     const cities = [...new Set(all.map((r) => r.city).filter(Boolean))];
     const rejected = all.filter((r) => C.restoStatus(r) === 'rejected').length;
-    let list = all.filter((r) => (ui.adrCity === 'all' || r.city === ui.adrCity) && (ui.adrRejected || C.restoStatus(r) !== 'rejected'));
-    let html = `<header class="poster slim"><div class="poster-top"><span class="eyebrow">Tables, cafés, bars</span>${menuBtn}</div><h1>Les adresses</h1></header>`;
+    let list = all.filter((r) => (ui.adrCity === 'all' || r.city === ui.adrCity) && (!ui.adrIce || r.kind === 'ice_cream') && (ui.adrRejected || C.restoStatus(r) !== 'rejected'));
+    let html = `<header class="poster slim"><div class="poster-top"><span class="eyebrow">Tables, cafés, glaciers</span>${menuBtn}</div><h1>Les adresses</h1></header>`;
     if (!all.length) return html + `<section class="note"><strong>Le carnet est encore vide.</strong> Les adresses choisies avec ChatGPT arrivent ici par le menu, « Mettre à jour le programme ». Chacune pourra ensuite être validée, réservée ou écartée d'un geste.</section>`;
-    html += `<div class="daychips"><button class="chip toggle" aria-pressed="${ui.adrCity === 'all'}" data-act="adr-city" data-v="all">Toutes</button>${cities.map((c) => `<button class="chip toggle" aria-pressed="${ui.adrCity === c}" data-act="adr-city" data-v="${h(c)}">${h(c)}</button>`).join('')}</div>`;
+    html += `<div class="daychips"><button class="chip toggle" aria-pressed="${ui.adrCity === 'all'}" data-act="adr-city" data-v="all">Toutes</button>${cities.map((c) => `<button class="chip toggle" aria-pressed="${ui.adrCity === c}" data-act="adr-city" data-v="${h(c)}">${h(c)}</button>`).join('')}${all.some((r) => r.kind === 'ice_cream') ? `<button class="chip toggle" aria-pressed="${ui.adrIce}" data-act="adr-ice">🍦 Glaces</button>` : ''}</div>`;
     const order = ['booked', 'validated', 'to_discuss', 'tested', 'rejected'];
     list = list.slice().sort((a, b) => order.indexOf(C.restoStatus(a)) - order.indexOf(C.restoStatus(b)));
     const groups = ui.adrCity === 'all' ? cities.concat([undefined]) : [ui.adrCity];
@@ -546,6 +545,7 @@
       map.locate({ enableHighAccuracy: true, timeout: 10000 });
     },
     'adr-city': (el) => { ui.adrCity = el.dataset.v; render(false); },
+    'adr-ice': () => { ui.adrIce = !ui.adrIce; render(false); },
     'adr-rejected': () => { ui.adrRejected = !ui.adrRejected; render(true); },
     'big': (el) => { const b = $('#bigtext'); b.innerHTML = el.dataset.text.split('\n').map((l) => `<p>${h(l)}</p>`).join('') + '<span>Touchez pour fermer</span>'; b.hidden = false; },
     'close-big': () => { $('#bigtext').hidden = true; },

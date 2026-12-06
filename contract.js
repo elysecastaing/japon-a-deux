@@ -22,7 +22,7 @@ Tu prépares les mises à jour de notre appli de voyage. Quand j'écris « JSON 
 - status d'une journée : to_prepare, proposed, validated, done
 - status d'une adresse : to_discuss (proposée), validated, booked, tested, rejected
 - level d'une adresse : detour (mérite un détour), on_route (excellente adresse sur le parcours), practical (option pratique à proximité)
-- kind d'une adresse : restaurant, cafe, bar, bakery, market
+- kind d'une adresse : restaurant, cafe, bar, bakery, market, ice_cream (glacier)
 - meal : breakfast, lunch, dinner, snack, drinks
 - category d'une expérience : food, drink, craft, view, tradition, architecture, culture, curiosity, local_life, art, nature
 - travelMode : walking, transit

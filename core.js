@@ -12,7 +12,7 @@
     level: ['detour', 'on_route', 'practical'],
     verification: ['verified', 'partially_verified', 'unverified'],
     meal: ['breakfast', 'lunch', 'dinner', 'snack', 'drinks'],
-    kind: ['restaurant', 'cafe', 'bar', 'bakery', 'market'],
+    kind: ['restaurant', 'cafe', 'bar', 'bakery', 'market', 'ice_cream'],
     expCategory: ['food', 'drink', 'craft', 'view', 'tradition', 'architecture', 'culture', 'curiosity', 'local_life', 'art', 'nature'],
     travelMode: ['walking', 'transit'],
     operation: ['replace_trip', 'upsert_day', 'patch_day', 'upsert_stops', 'upsert_restaurants', 'upsert_experiences', 'upsert_culture', 'upsert_logistics', 'remove']
