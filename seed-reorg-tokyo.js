@@ -218,5 +218,5 @@
       { name: 'Kiyosumi-Shirakawa', description: 'Torréfacteurs, art et cafés indépendants.', reason: 'Facultatif.' }
     ] } }
   ]);
-  window.SEED_REORG_COUNT = 7;
+  window.SEED_UPDATES = (window.SEED_UPDATES || []).concat([{ id: 'reorg-tokyo-1', label: 'Réorganisation des journées de Tokyo (7, 8, 16, 17 et 18 décembre)', ops: window.SEED_OPS.slice(-7) }]);
 })();

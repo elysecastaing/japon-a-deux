@@ -33,6 +33,7 @@
       } catch (e) { /* stockage indisponible : on repart des données de départ */ }
       if (!this.data || !Array.isArray(this.data.days)) this.reset(false);
       COLLECTIONS.forEach((c) => { if (!Array.isArray(this.data[c])) this.data[c] = []; });
+      if (!Array.isArray(this.state.applied)) this.state.applied = [];
     },
     reset(keepState) {
       this.data = clone(window.SEED);
@@ -41,6 +42,7 @@
         const plan = planImport(JSON.stringify(window.SEED_OPS));
         if (plan.ok) this.data = plan.next; else if (window.console) console.warn('Programme de départ incomplet', plan.errors);
       }
+      this.state.applied = (window.SEED_UPDATES || []).map((u) => u.id);
       this.state.updatedAt = new Date().toISOString();
       this.save();
     },
@@ -419,5 +421,6 @@
     return JSON.stringify(out, null, withState ? 0 : 1);
   }
 
-  window.Core = { Store, ENUMS, todayJST, fmtDate, fmtStamp, dayById, sortedDays, currentDayId, stayFor, orderedStops, findStop, restoStatus, dayStatus, experiencesFor, restaurantsFor, mapsSearch, mapsDir, planImport, commitImport, exportJSON };
+  const pendingUpdates = () => (window.SEED_UPDATES || []).filter((u) => !Store.state.applied.includes(u.id));
+  window.Core = { pendingUpdates, Store, ENUMS, todayJST, fmtDate, fmtStamp, dayById, sortedDays, currentDayId, stayFor, orderedStops, findStop, restoStatus, dayStatus, experiencesFor, restaurantsFor, mapsSearch, mapsDir, planImport, commitImport, exportJSON };
 })();

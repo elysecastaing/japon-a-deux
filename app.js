@@ -509,6 +509,8 @@
     else if (hash === 'adresses') html = renderAdresses();
     else { tab = 'aujourdhui'; html = renderDay(C.currentDayId(), true); }
     if (map && tab !== 'carte') { map.remove(); map = null; }
+    const pend = C.pendingUpdates()[0];
+    if (pend && (tab === 'aujourdhui' || tab === 'voyage')) html = `<section class="update"><p><strong>Mise à jour du programme disponible.</strong> ${h(pend.label)}</p><div class="btn-row"><button class="btn solid" data-act="update-see" data-id="${h(pend.id)}">Voir les changements</button><button class="btn" data-act="update-skip" data-id="${h(pend.id)}">Ignorer</button></div></section>` + html;
     $('#view').innerHTML = html;
     $('#view').dataset.tab = tab;
     document.querySelectorAll('#tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false'));
@@ -553,7 +555,9 @@
       catch (e) { toast('Collage automatique refusé : appuyez longuement dans la zone, puis « Coller ».'); $('#import-text').focus(); }
     },
     'import-check': () => { ui.importText = $('#import-text').value; if (!ui.importText.trim()) { toast('Collez d\'abord le JSON.'); return; } ui.plan = C.planImport(ui.importText); drawSheet(); const r = $('#import-result'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
-    'import-commit': () => { if (!ui.plan || !ui.plan.ok) return; C.commitImport(ui.plan); ui.lastImport = ui.importText; ui.importText = ''; ui.plan = null; render(true); openSheet('imported'); },
+    'update-see': (el) => { const u = C.pendingUpdates().find((x) => x.id === el.dataset.id); if (!u) return; ui.pendingId = u.id; ui.importText = JSON.stringify(u.ops); ui.plan = C.planImport(ui.importText); ui.sheet = { kind: 'import' }; drawSheet(); $('#sheet').hidden = false; document.body.classList.add('locked'); },
+    'update-skip': (el) => { S.state.applied.push(el.dataset.id); refresh(); },
+    'import-commit': () => { if (!ui.plan || !ui.plan.ok) return; C.commitImport(ui.plan); if (ui.pendingId) { S.state.applied.push(ui.pendingId); S.save(); ui.pendingId = null; } ui.lastImport = ui.importText; ui.importText = ''; ui.plan = null; render(true); openSheet('imported'); },
     'import-share': () => copy(ui.lastImport || '', 'Copié : collez-le dans un message'),
     'export-copy': (el) => copy(C.exportJSON(!!el.dataset.v), el.dataset.v ? 'Copié, avec vos coches' : 'Programme copié'),
     'contract-copy': () => copy(window.CONTRACT, 'Mode d\'emploi copié'),

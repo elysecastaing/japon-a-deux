@@ -234,3 +234,8 @@ details.rub > :not(summary):last-child { margin-bottom: 14px; }
 .stop.alt-off { opacity: .42; }
 button.go { background: var(--rouge); color: var(--papier); }
 #sheet-body .resto { margin-top: 8px; }
+
+.update { background: var(--cornet); margin: 0 !important; padding: calc(12px + env(safe-area-inset-top)) 16px 14px; }
+.update .btn { background: var(--papier); min-height: 44px; }
+.update .btn.solid { background: var(--rouge); }
+.update + .poster { padding-top: 14px; }
