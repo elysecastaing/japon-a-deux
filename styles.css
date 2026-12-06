@@ -239,3 +239,9 @@ button.go { background: var(--rouge); color: var(--papier); }
 .update .btn { background: var(--papier); min-height: 44px; }
 .update .btn.solid { background: var(--rouge); }
 .update + .poster { padding-top: 14px; }
+
+/* Changer de jour depuis le bandeau */
+.poster-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 2px; }
+.poster-nav .poster-date { margin: 0; flex: 1; text-align: center; }
+.day-arrow { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; color: inherit; text-decoration: none; font-size: 20px; font-weight: 600; }
+.day-arrow.off { opacity: .25; }

@@ -98,7 +98,11 @@
 
     let html = `<header class="poster">
       <div class="poster-top"><span class="eyebrow">${isToday ? 'Aujourd\'hui · ' : ''}Jour ${idx + 1} sur ${days.length}</span>${menuBtn}</div>
-      <p class="poster-date">${h(cap(C.fmtDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</p>
+      <div class="poster-nav">
+        ${idx > 0 ? `<a class="day-arrow" href="#j-${days[idx - 1].id}" aria-label="Jour précédent : ${h(dShort(days[idx - 1].date))}">←</a>` : '<span class="day-arrow off" aria-hidden="true">←</span>'}
+        <p class="poster-date">${h(cap(C.fmtDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</p>
+        ${idx < days.length - 1 ? `<a class="day-arrow" href="#j-${days[idx + 1].id}" aria-label="Jour suivant : ${h(dShort(days[idx + 1].date))}">→</a>` : '<span class="day-arrow off" aria-hidden="true">→</span>'}
+      </div>
       <h1>${h(day.city || '')}</h1>
       <p class="poster-title">${h(day.title || '')}</p>
       <div class="chips">${pill(LAB.dayStatus[status], 'd-' + status)}</div>
@@ -256,6 +260,14 @@
       });
       return { pts, missing };
     }
+    if (ui.mapDay === 'glaces') {
+      S.data.restaurants.filter((r) => r.kind === 'ice_cream').forEach((r) => {
+        const st = C.restoStatus(r); if (st === 'rejected') return;
+        const p = { type: st === 'to_discuss' ? 'table-maybe' : 'table', n: '', glyph: '🍦', name: r.name, sub: [r.area, r.dayId ? 'prévu le ' + dShort(r.dayId) : 'hors parcours', LAB.restoStatus[st]].filter(Boolean).join(' · '), place: r, city: r.city, approx: r.approx, restoId: r.id };
+        (typeof r.lat === 'number' ? pts : missing).push(Object.assign(p, { lat: r.lat, lng: r.lng }));
+      });
+      return { pts, missing };
+    }
     const day = C.dayById(ui.mapDay); if (!day) return { pts, missing };
     const chosen = S.state.alt[day.id];
     if (ui.mapShow.visites) C.orderedStops(day).forEach((s, i) => {
@@ -282,11 +294,12 @@
     return `<header class="poster slim"><div class="poster-top"><span class="eyebrow">Lieux et ordre des visites</span>${menuBtn}</div><h1>La carte</h1></header>
       <div class="daychips" id="daychips">
         <button class="chip toggle" aria-pressed="${ui.mapDay === 'trip'}" data-act="map-day" data-id="trip">Tout le voyage</button>
+        ${S.data.restaurants.some((r) => r.kind === 'ice_cream') ? `<button class="chip toggle" aria-pressed="${ui.mapDay === 'glaces'}" data-act="map-day" data-id="glaces">🍦 Glaces</button>` : ''}
         ${days.map((d) => `<button class="chip toggle" aria-pressed="${ui.mapDay === d.id}" data-act="map-day" data-id="${h(d.id)}">${h(C.fmtDate(d.date, { weekday: 'short', day: 'numeric' }).replace('.', ''))}</button>`).join('')}
       </div>
-      ${ui.mapDay !== 'trip' ? `<div class="filters">${tog('visites', 'Visites')}${tog('tables', 'Tables')}${tog('hotel', 'Hébergement')}</div>` : ''}
+      ${ui.mapDay !== 'trip' && ui.mapDay !== 'glaces' ? `<div class="filters">${tog('visites', 'Visites')}${tog('tables', 'Tables')}${tog('hotel', 'Hébergement')}</div>` : ''}
       <div class="mapwrap"><div id="map"></div><button class="locate" data-act="locate">Ma position</button></div>
-      <p class="small legend">Les pointillés relient les étapes dans l'ordre prévu. Ce n'est pas un itinéraire : pour le trajet réel, ouvrez Google Maps depuis un lieu.</p>
+      <p class="small legend">${ui.mapDay === 'glaces' ? 'Tous les glaciers à tester. Touchez un repère pour ouvrir sa fiche ou lancer l\'itinéraire.' : 'Les pointillés relient les étapes dans l\'ordre prévu. Ce n\'est pas un itinéraire : pour le trajet réel, ouvrez Google Maps depuis un lieu.'}</p>
       <div id="mapcard"></div><div id="mapmissing"></div>`;
   }
   function mountMap() {
@@ -301,7 +314,7 @@
     const line = pts.filter((p) => p.line).map((p) => [p.lat, p.lng]);
     if (line.length > 1) L.polyline(line, { color: '#A6123B', weight: 2.5, dashArray: '4 8', opacity: 0.8 }).addTo(map);
     pts.forEach((p) => {
-      const icon = L.divIcon({ className: '', html: `<span class="pin pin-${p.type} ${p.state ? 'pin-' + p.state : ''}">${p.state === 'done' ? '✓' : (p.n || (p.type === 'hotel' ? 'H' : ''))}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+      const icon = L.divIcon({ className: '', html: `<span class="pin pin-${p.type} ${p.state ? 'pin-' + p.state : ''}">${p.state === 'done' ? '✓' : (p.n || p.glyph || (p.type === 'hotel' ? 'H' : ''))}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
       L.marker([p.lat, p.lng], { icon, title: p.name }).on('click', () => showMapCard(p)).addTo(map);
     });
     const fit = () => {
@@ -333,6 +346,7 @@
     let html = `<header class="poster slim"><div class="poster-top"><span class="eyebrow">Tables, cafés, glaciers</span>${menuBtn}</div><h1>Les adresses</h1></header>`;
     if (!all.length) return html + `<section class="note"><strong>Le carnet est encore vide.</strong> Les adresses choisies avec ChatGPT arrivent ici par le menu, « Mettre à jour le programme ». Chacune pourra ensuite être validée, réservée ou écartée d'un geste.</section>`;
     html += `<div class="daychips"><button class="chip toggle" aria-pressed="${ui.adrCity === 'all'}" data-act="adr-city" data-v="all">Toutes</button>${cities.map((c) => `<button class="chip toggle" aria-pressed="${ui.adrCity === c}" data-act="adr-city" data-v="${h(c)}">${h(c)}</button>`).join('')}${all.some((r) => r.kind === 'ice_cream') ? `<button class="chip toggle" aria-pressed="${ui.adrIce}" data-act="adr-ice">🍦 Glaces</button>` : ''}</div>`;
+    if (ui.adrIce) html += `<p><a class="btn solid" href="#carte" data-act="map-day" data-id="glaces">Voir les glaciers sur la carte</a></p>`;
     const order = ['booked', 'validated', 'to_discuss', 'tested', 'rejected'];
     list = list.slice().sort((a, b) => order.indexOf(C.restoStatus(a)) - order.indexOf(C.restoStatus(b)));
     const groups = ui.adrCity === 'all' ? cities.concat([undefined]) : [ui.adrCity];
