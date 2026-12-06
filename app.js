@@ -105,6 +105,7 @@
       </div>
       <h1>${h(day.city || '')}</h1>
       <p class="poster-title">${h(day.title || '')}</p>
+      ${(day.areas || []).length ? `<p class="poster-areas">${h(day.areas.join(' · '))}</p>` : ''}
       <div class="chips">${pill(LAB.dayStatus[status], 'd-' + status)}</div>
     </header>`;
 

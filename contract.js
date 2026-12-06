@@ -42,7 +42,7 @@ Tu prépares les mises à jour de notre appli de voyage. Quand j'écris « JSON 
 ## Journée ("day")
 
 - id, date, city, title, subtitle, summary (2 phrases maximum), status
-- areas : liste des quartiers
+- areas : les grands quartiers de la journée, à la maille des guides (Routard), trois au plus. Ils s'affichent dans le bandeau du jour pour se repérer
 - tips : liste de conseils généraux pour la journée
 - notes : une information importante à voir tout de suite (facultatif)
 - alternatives : programmes qui ne se cumulent pas (par exemple deux soirées possibles). Liste de { "id", "title", "description", "condition" }. Chaque étape propre à un programme porte "alt": "<id du programme>". Nous choisirons dans l'appli.
